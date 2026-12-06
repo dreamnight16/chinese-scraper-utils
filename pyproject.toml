@@ -80,6 +80,7 @@ disable_error_code = ["arg-type", "call-overload"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 markers = [
     "integration: requires real external API access (e.g. DeepSeek, Weibo)",
 ]

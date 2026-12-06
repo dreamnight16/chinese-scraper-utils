@@ -191,14 +191,36 @@ class DeepSeekClient:
 
 ### `RateLimiter`
 ```python
+from collections.abc import Awaitable, Callable
+from typing import TypeVar
+
+T = TypeVar("T")
+
 class RateLimiter:
     def __init__(self, min_interval: float = 2.0)
+    # min_interval < 0 时抛 ValueError
 
-    async def wait(self)                      # 等待至可发起请求
-    async def fetch_with_retry(self, fetch_fn, max_retries=3)  # 请求包装器
+    async def wait(self) -> None
+    # 等待至可发起请求；首次调用不等待
 
-    def limit(self, func)  # 装饰器
+    async def fetch_with_retry(
+        self,
+        fetch_fn: Callable[[], Awaitable[T]],
+        max_retries: int = 3,
+    ) -> T
+    # max_retries 是总尝试次数，必须 >= 1
+
+    def limit(self, func: Callable[..., Awaitable[T]]) -> Callable[..., Awaitable[T]]
+    # 装饰器，仅施加最小间隔，不做重试
 ```
+
+重试范围限定为 HTTP 429/500/502/503/504 和瞬时传输错误
+（`httpx.TransportError`、内置 `ConnectionError`/`TimeoutError`）。
+`Retry-After` 支持秒数与 HTTP-date，等待上限 60 秒；缺省时使用带抖动的
+指数退避。重试耗尽后，429 抛 `RateLimitError(retry_after=...)`；5xx 和
+`httpx` 传输异常抛 `NetworkError(url=...)`。内置 `ConnectionError`/`TimeoutError`
+也参与重试，耗尽后按原类型抛出。404 等不可重试响应原样返回；
+`ValueError` 等非瞬态异常不重试，立即向上抛出。
 
 ---
 
@@ -212,6 +234,8 @@ ScraperError          # 基类
 ├── NetworkError      # 网络超时/DNS/连接错误
 └── CircuitBreakerOpen  # 熔断器已打开 (v0.3.0)
 ```
+
+所有异常类均可从包根导入，包括 `ValidationError`。
 
 ---
 
@@ -274,3 +298,6 @@ python -m chinese_scraper_utils scrape-hn
 # LLM 提取 （需要 DEEPSEEK_API_KEY）
 python -m chinese_scraper_utils extract posts.json -t "漫展,演唱会" -c 0.5 -v
 ```
+
+`extract` 的输入是文件路径（UTF-8）。文件不存在或无法读取时，命令向 stderr
+输出错误并以状态码 1 退出；输入内容先按 JSON 解析，失败后按非空行处理。

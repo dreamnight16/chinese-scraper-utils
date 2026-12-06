@@ -87,7 +87,7 @@ events = extractor.extract(["五一北京漫展嘉年華在國家會議中心...
 | `UA_POOL` | `list[str]` | 21 個現代 User-Agent 字串 |
 | `random_ua()` | `→ str` | 隨機 UA 選擇 |
 | `stable_id(*parts)` | `str → str` | 確定性 SHA256 短 ID |
-| `RateLimiter` | class | 非同步速率限制器（重試 + 抖動） |
+| `RateLimiter` | class | 非同步最小間隔限流器，帶邊界重試與型別化錯誤 |
 | `DeepSeekClient` | class | 可選的 DeepSeek API 用戶端（同步/非同步，重試） |
 | **新** `SearchResult` | dataclass | 網頁搜尋結果（標題/URL/摘要） |
 | **新** `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo 網頁搜尋 |
@@ -98,7 +98,13 @@ events = extractor.extract(["五一北京漫展嘉年華在國家會議中心...
 | **新** `ExtractedEvent` | dataclass | 結構化事件（含來源追溯） |
 | **新** `EventExtractor` | class | 5 階段 LLM 提取管線 + 快取 |
 | **新** `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 便捷提取函數 |
-| `ScraperError` / `RateLimitError` / 等 | 例外類別 | 型別化錯誤階層結構 |
+| `ScraperError` 及其子類 | 例外類別 | 型別化錯誤階層；`ValidationError` 可從套件根匯入 |
+
+### 速率限制與錯誤
+
+`RateLimiter.fetch_with_retry(fetch_fn, max_retries=3)` 的 `max_retries` 是總嘗試次數。每次呼叫前依 `min_interval` 等待；僅重試 HTTP 429/500/502/503/504 與瞬時傳輸錯誤（`httpx.TransportError`、內建 `ConnectionError`/`TimeoutError`）。`Retry-After`（秒數或 HTTP 日期）決定等待時間，上限 60 秒；未提供時使用帶抖動的指數退避。
+
+重試耗盡後，429 拋出帶 `retry_after` 的 `RateLimitError`；5xx 與 `httpx` 傳輸例外拋出帶請求 URL 的 `NetworkError`。內建 `ConnectionError`/`TimeoutError` 會參與重試，耗盡後仍以原類型拋出。404 等不可重試的回應會原樣回傳給呼叫端；`ValueError` 等非瞬態例外立即向上拋出。所有例外類型皆可從 `chinese_scraper_utils` 匯入。
 
 完整 API 文件: [API_REFERENCE.md](API_REFERENCE.md)
 

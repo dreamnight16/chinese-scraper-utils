@@ -33,6 +33,7 @@ from chinese_scraper_utils.errors import (
     NetworkError,
     RateLimitError,
     ScraperError,
+    ValidationError,
 )
 
 __all__ = [
@@ -53,6 +54,7 @@ __all__ = [
     "RateLimitError",
     "ExtractionError",
     "NetworkError",
+    "ValidationError",
     "CircuitBreakerOpen",
     "SearchResult",
     "search_web",

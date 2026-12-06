@@ -87,7 +87,7 @@ events = extractor.extract(["五一北京漫展嘉年華在國家會議中心...
 | `UA_POOL` | `list[str]` | 21 個の最新 User-Agent 文字列 |
 | `random_ua()` | `→ str` | ランダム UA 選択 |
 | `stable_id(*parts)` | `str → str` | 決定論的 SHA256 短 ID |
-| `RateLimiter` | class | 非同期レート制限器（リトライ + ジッター） |
+| `RateLimiter` | class | 非同期の最小間隔リミッター。範囲を限定した再試行と型付きエラー |
 | `DeepSeekClient` | class | オプションの DeepSeek API クライアント（同期/非同期、リトライ） |
 | **新** `SearchResult` | dataclass | Web 検索結果（タイトル/URL/概要） |
 | **新** `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo Web 検索 |
@@ -98,7 +98,13 @@ events = extractor.extract(["五一北京漫展嘉年華在國家會議中心...
 | **新** `ExtractedEvent` | dataclass | 構造化イベント（ソーストレース付き） |
 | **新** `EventExtractor` | class | 5 段階 LLM 抽出パイプライン + キャッシュ |
 | **新** `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 簡便抽出関数 |
-| `ScraperError` / `RateLimitError` / など | 例外クラス | 型付けされたエラー階層 |
+| `ScraperError` とそのサブクラス | 例外クラス | 型付けされたエラー階層。`ValidationError` はパッケージルートからインポート可能 |
+
+### レート制限とエラー
+
+`RateLimiter.fetch_with_retry(fetch_fn, max_retries=3)` の `max_retries` は総試行回数です。各呼び出しの前に `min_interval` 秒待ち、HTTP 429/500/502/503/504 と一時的な転送エラー（`httpx.TransportError`、組み込みの `ConnectionError`/`TimeoutError`）だけを再試行します。`Retry-After`（秒数または HTTP-date）が待機時間を決め、上限は 60 秒です。ヘッダーがない場合はジッター付き指数バックオフを使います。
+
+再試行を使い切ると、429 は `retry_after` を持つ `RateLimitError`、5xx と `httpx` の転送エラーはリクエスト URL を持つ `NetworkError` を送出します。組み込みの `ConnectionError`/`TimeoutError` も再試行されますが、使い切った後は元の型のまま送出されます。404 など再試行しないレスポンスは呼び出し元にそのまま返り、`ValueError` などの非一時的例外は即座に伝播します。すべての例外型を `chinese_scraper_utils` からインポートできます。
 
 完全な API ドキュメント: [API_REFERENCE.md](API_REFERENCE.md)
 

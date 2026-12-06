@@ -87,7 +87,7 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | `UA_POOL` | `list[str]` | 21 modern User-Agent strings |
 | `random_ua()` | `→ str` | Random UA selection |
 | `stable_id(*parts)` | `str → str` | Deterministic SHA256 short ID |
-| `RateLimiter` | class | Async rate limiter with retry + jitter |
+| `RateLimiter` | class | Async min-interval limiter with bounded retry and typed errors |
 | `DeepSeekClient` | class | Optional DeepSeek API client (sync/async, retry) |
 | **NEW** `SearchResult` | dataclass | Web search result (title/url/snippet) |
 | **NEW** `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo web search |
@@ -98,7 +98,13 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | **NEW** `ExtractedEvent` | dataclass | Structured event (with source tracing) |
 | **NEW** `EventExtractor` | class | 5-stage LLM extraction pipeline + cache |
 | **NEW** `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | Convenience extractor |
-| `ScraperError` / `RateLimitError` / etc. | Exception classes | Typed error hierarchy |
+| `ScraperError` and subclasses | Exception classes | Typed error hierarchy; `ValidationError` is exported at package root |
+
+### Rate limiting and errors
+
+`RateLimiter.fetch_with_retry(fetch_fn, max_retries=3)` treats `max_retries` as the total number of attempts. It waits `min_interval` seconds between calls, then retries only HTTP 429/500/502/503/504 responses and transient transport errors (`httpx.TransportError`, built-in `ConnectionError`/`TimeoutError`). A `Retry-After` header in seconds or HTTP-date form controls the delay (capped at 60 s); without it the delay is exponential backoff with jitter.
+
+When attempts are exhausted, 429 raises `RateLimitError` with `retry_after`; 5xx responses and `httpx` transport errors raise `NetworkError` with the request URL. Built-in `ConnectionError`/`TimeoutError` are retried but re-raised unchanged once attempts run out. Non-retryable responses such as 404 are returned to the caller, and non-transient exceptions (for example `ValueError`) propagate immediately. All exception types are importable from `chinese_scraper_utils`.
 
 Full API docs: [API_REFERENCE.md](API_REFERENCE.md)
 

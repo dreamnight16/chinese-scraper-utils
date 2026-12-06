@@ -11,6 +11,7 @@ Commands:
 import argparse
 import json
 import sys
+from pathlib import Path
 
 
 def _cmd_search(args):
@@ -73,17 +74,20 @@ def _cmd_extract(args):
         print("错误: 请设置 DEEPSEEK_API_KEY 环境变量", file=sys.stderr)
         sys.exit(1)
 
-    input_path = args.input
+    input_path = Path(args.input)
     try:
-        texts = json.loads(input_path.read())
+        raw = input_path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        print(f"错误: 文件不存在 — {args.input}", file=sys.stderr)
+        print(f"错误: 文件不存在 — {input_path}", file=sys.stderr)
         sys.exit(1)
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"错误: 无法读取文件 — {input_path}: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        texts = json.loads(raw)
     except json.JSONDecodeError:
-        # 尝试按纯文本读取（每行一条）
-        input_path.seek(0)
-        texts = input_path.read().strip().split("\n")
-        texts = [t for t in texts if t.strip()]
+        texts = [line for line in raw.splitlines() if line.strip()]
 
     if not texts:
         print("(输入为空)")
@@ -139,8 +143,7 @@ def main():
 
     # extract
     p = sub.add_parser("extract", help="从文本提取活动信息")
-    p.add_argument("input", type=argparse.FileType("r", encoding="utf-8"),
-                   help="JSON 文本列表文件（或每行一条的文本文件）")
+    p.add_argument("input", help="JSON 文本列表文件（或每行一条的文本文件）")
     p.add_argument("-t", "--types", help="活动类型，逗号分隔（默认: 漫展,同人展,演唱会,音乐会,展览）")
     p.add_argument("-c", "--min-confidence", type=float, default=0.5, help="最低置信度（默认: 0.5）")
     p.add_argument("-v", "--verbose", action="store_true", help="显示来源文本")

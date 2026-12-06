@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -25,10 +25,9 @@ class TestSearchCommand:
 
     def test_search_no_results(self, capsys):
         testargs = ["prog", "search", "no-match-query"]
-        with patch("chinese_scraper_utils.search_web", return_value=[]):
-            with patch.object(sys, "argv", testargs):
-                from chinese_scraper_utils.__main__ import main
-                main()
+        with patch("chinese_scraper_utils.search_web", return_value=[]), patch.object(sys, "argv", testargs):
+            from chinese_scraper_utils.__main__ import main
+            main()
         captured = capsys.readouterr()
         assert "无结果" in captured.out
 
@@ -124,13 +123,12 @@ class TestExtractCommand:
         tfile = tmp_path / "dummy.json"
         tfile.write_text('["test data"]', encoding="utf-8")
         testargs = ["prog", "extract", str(tfile)]
-        with patch.dict(os.environ, {}, clear=True):
-            with patch.object(sys, "argv", testargs):
-                from chinese_scraper_utils.__main__ import main
-                try:
-                    main()
-                except SystemExit as e:
-                    assert e.code == 1
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "argv", testargs):
+            from chinese_scraper_utils.__main__ import main
+            try:
+                main()
+            except SystemExit as e:
+                assert e.code == 1
         captured = capsys.readouterr()
         assert "DEEPSEEK_API_KEY" in captured.err
 
@@ -200,6 +198,37 @@ class TestExtractCommand:
             Path(fname).unlink()
         captured = capsys.readouterr()
         assert "来源" in captured.out
+
+
+class TestExtractCommandErrors:
+    def test_extract_missing_file(self, capsys, tmp_path):
+        missing = tmp_path / "missing.json"
+        testargs = ["prog", "extract", str(missing)]
+        from chinese_scraper_utils.__main__ import main
+
+        with (
+            patch.dict(os.environ, {"DEEPSEEK_API_KEY": "sk-test"}),
+            patch.object(sys, "argv", testargs),
+            pytest.raises(SystemExit) as info,
+        ):
+            main()
+        assert info.value.code == 1
+        assert "文件不存在" in capsys.readouterr().err
+
+    def test_extract_undecodable_file(self, capsys, tmp_path):
+        bad = tmp_path / "bad.json"
+        bad.write_bytes(b"\xff\xfe")
+        testargs = ["prog", "extract", str(bad)]
+        from chinese_scraper_utils.__main__ import main
+
+        with (
+            patch.dict(os.environ, {"DEEPSEEK_API_KEY": "sk-test"}),
+            patch.object(sys, "argv", testargs),
+            pytest.raises(SystemExit) as info,
+        ):
+            main()
+        assert info.value.code == 1
+        assert "无法读取文件" in capsys.readouterr().err
 
 
 class TestMainNoCommand:

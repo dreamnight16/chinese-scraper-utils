@@ -1,13 +1,11 @@
 """Tests for _hotspots.py — scrape_weibo_hot, scrape_zhihu_hot, scrape_hackernews_top (mocked httpx)."""
 
-import pytest
-from unittest.mock import patch, MagicMock
-import json
+from unittest.mock import MagicMock, patch
+
 from chinese_scraper_utils import (
+    scrape_hackernews_top,
     scrape_weibo_hot,
     scrape_zhihu_hot,
-    scrape_hackernews_top,
-    HotTopic,
 )
 
 
@@ -129,15 +127,23 @@ class TestScrapeHackernewsTop:
 
 class TestScraperRegistry:
     def test_register_and_list(self):
-        from chinese_scraper_utils import register_scraper, list_scrapers
+        from chinese_scraper_utils import list_scrapers, register_scraper
         @register_scraper("_test_source")
         def _test_scraper():
             return []
-        assert "_test_source" in list_scrapers()
+        try:
+            assert "_test_source" in list_scrapers()
+        finally:
+            from chinese_scraper_utils._hotspots import _HOTSPOT_SCRAPERS
+            _HOTSPOT_SCRAPERS.pop("_test_source", None)
 
     def test_scrape_all(self):
         from chinese_scraper_utils import scrape_all
-        results = scrape_all()
-        assert "weibo" in results
-        assert "zhihu" in results
-        assert "hackernews" in results
+        fake_scrapers = {
+            "weibo": lambda: [],
+            "zhihu": lambda: [],
+            "hackernews": lambda: [],
+        }
+        with patch.dict("chinese_scraper_utils._hotspots._HOTSPOT_SCRAPERS", fake_scrapers, clear=True):
+            results = scrape_all()
+        assert set(results) == {"weibo", "zhihu", "hackernews"}

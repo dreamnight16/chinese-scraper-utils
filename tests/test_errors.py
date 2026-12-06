@@ -1,14 +1,20 @@
 """Tests for errors.py — all exception constructors and inheritance."""
 
-import pytest
 from chinese_scraper_utils.errors import (
-    ScraperError,
-    RateLimitError,
-    ExtractionError,
-    ValidationError,
-    NetworkError,
     CircuitBreakerOpen,
+    ExtractionError,
+    NetworkError,
+    RateLimitError,
+    ScraperError,
+    ValidationError,
 )
+
+
+def test_validation_error_exported_from_package():
+    import chinese_scraper_utils
+
+    assert chinese_scraper_utils.ValidationError is ValidationError
+    assert "ValidationError" in chinese_scraper_utils.__all__
 
 
 class TestScraperError:

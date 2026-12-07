@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.1 (2026-12-07)
 
 ### Fixes
 - `RateLimiter.fetch_with_retry` now retries only HTTP 429/500/502/503/504 and transient transport errors, treats `max_retries` as the total attempt count, honours `Retry-After` (seconds or HTTP-date, capped at 60 s), and raises `NetworkError` after 5xx/`httpx` transport exhaustion; built-in `ConnectionError`/`TimeoutError` are retried and then re-raised unchanged (`_rate_limit.py`)

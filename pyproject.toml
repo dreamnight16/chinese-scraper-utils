@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chinese-scraper-utils"
-version = "0.3.0"
+version = "0.3.1"
 description = "Chinese scraping utilities — date parsing, city extraction, SHA256 ID, UA pool, rate limiter, web search, hot topic scrapers, and optional LLM extraction"
 readme = "README.md"
 license = "MIT"

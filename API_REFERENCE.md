@@ -1,4 +1,4 @@
-# API Reference — chinese-scraper-utils v0.3.0
+# API Reference — chinese-scraper-utils v0.3.1
 
 ## Core Utilities
 

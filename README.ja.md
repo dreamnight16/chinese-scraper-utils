@@ -12,6 +12,11 @@
 
 [ComiRadar](https://github.com/dreamnight16/ComiRadar) および [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) から抽出されました。
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="アーキテクチャ：オフラインの中国語テキスト処理、共通のリトライ境界、任意の LLM イベント抽出" width="100%">
+</p>
+<p align="center"><sub>オフラインの文字処理、共通のリトライ境界、任意の LLM 抽出。図はリポジトリ内の実装に基づく。</sub></p>
+
 ---
 
 ## インストール

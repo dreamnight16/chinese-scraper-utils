@@ -12,6 +12,11 @@
 
 從 [ComiRadar](https://github.com/dreamnight16/ComiRadar) 和 [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) 中抽離。
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="架構：離線中文文字原語、統一的網路重試邊界、可選的 LLM 事件抽取" width="100%">
+</p>
+<p align="center"><sub>離線文字原語、統一重試邊界、可選 LLM 抽取。圖依據倉庫內實際模組繪製。</sub></p>
+
 ---
 
 ## 安裝

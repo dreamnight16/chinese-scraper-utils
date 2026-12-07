@@ -12,6 +12,11 @@ Shared Python utilities for Chinese-language web scraping — date parsing, city
 
 Extracted from [ComiRadar](https://github.com/dreamnight16/ComiRadar) and [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot).
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="Architecture: offline Chinese-text primitives, a shared retry boundary for network calls, and an optional LLM extraction pipeline" width="100%">
+</p>
+<p align="center"><sub>Offline text primitives, one retry boundary, optional LLM extraction. The diagram follows the modules in this repository.</sub></p>
+
 ---
 
 ## Installation

@@ -12,6 +12,11 @@
 
 从 [ComiRadar](https://github.com/dreamnight16/ComiRadar) 和 [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) 中抽离。
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="架构：离线中文文本原语、统一的网络重试边界、可选的 LLM 事件抽取" width="100%">
+</p>
+<p align="center"><sub>离线文本原语、统一重试边界、可选 LLM 抽取。图依据仓库内实际模块绘制。</sub></p>
+
 ---
 
 ## 安装

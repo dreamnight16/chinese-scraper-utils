@@ -157,7 +157,7 @@ class EventExtractor:
 
 ---
 
-## AI Client
+## LLM Client
 
 ### `DeepSeekClient` (optional)
 ```python
@@ -239,7 +239,7 @@ ScraperError          # 基类
 
 ---
 
-## Scraper Registry (NEW v0.3.0)
+## Scraper Registry
 
 ### `register_scraper(name: str)`
 装饰器：将热点抓取函数注册到全局注册表。
@@ -262,7 +262,7 @@ all_results = scrape_all()  # {"weibo": [...], "zhihu": [...], ...}
 
 ---
 
-## LLM Client Protocol (NEW v0.3.0)
+## LLM Client Protocol
 
 ### `LLMClient`
 Protocol 类，定义 `EventExtractor` 接受的 LLM 客户端接口：

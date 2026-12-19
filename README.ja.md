@@ -53,26 +53,26 @@ parse_date("2026/05/20")         # "2026-05-20"
 extract_date("5月4日上海有漫展")   # "2026-05-04"
 
 # 都市抽出（誤判定防止）
-extract_city("活動在上海舉辦")     # "上海"
-extract_city("西安路有個活動")     # ""（都市ではありません！）
+extract_city("活动在上海举办")     # "上海"
+extract_city("西安路有个活动")     # ""（都市ではない）
 
 # ホットランキング取得
 weibo = scrape_weibo_hot()       # list[HotTopic]
 zhihu = scrape_zhihu_hot()       # list[HotTopic]
 
-# LLM 駆動イベント抽出
+# LLM によるイベント抽出
 client = DeepSeekClient(api_key="sk-xxx")
 extractor = EventExtractor(
     client=client,
-    event_types=["漫展", "同人展", "演唱會"],
+    event_types=["漫展", "同人展", "演唱会"],
     min_confidence=0.5,
 )
-events = extractor.extract(["五一北京漫展嘉年華在國家會議中心..."])
+events = extractor.extract(["五一北京漫展嘉年华在国家会议中心..."])
 
 # コマンドラインでの使用例
 # python -m chinese_scraper_utils search "五一漫展"
 # python -m chinese_scraper_utils scrape-weibo
-# python -m chinese_scraper_utils extract posts.json -t "漫展,演唱會"
+# python -m chinese_scraper_utils extract posts.json -t "漫展,演唱会"
 ```
 
 ---
@@ -94,15 +94,15 @@ events = extractor.extract(["五一北京漫展嘉年華在國家會議中心...
 | `stable_id(*parts)` | `str → str` | 決定論的 SHA256 短 ID |
 | `RateLimiter` | class | 非同期の最小間隔リミッター。範囲を限定した再試行と型付きエラー |
 | `DeepSeekClient` | class | オプションの DeepSeek API クライアント（同期/非同期、リトライ） |
-| **新** `SearchResult` | dataclass | Web 検索結果（タイトル/URL/概要） |
-| **新** `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo Web 検索 |
-| **新** `HotTopic` | dataclass | 統一ホットランキングエントリ（タイトル/概要/URL/ソース） |
-| **新** `scrape_weibo_hot()` | `→ list[HotTopic]` | Weibo ホット検索 |
-| **新** `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎ホットランキング |
-| **新** `scrape_hackernews_top()` | `→ list[HotTopic]` | HN トップ記事 |
-| **新** `ExtractedEvent` | dataclass | 構造化イベント（ソーストレース付き） |
-| **新** `EventExtractor` | class | 5 段階 LLM 抽出パイプライン + キャッシュ |
-| **新** `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 簡便抽出関数 |
+| `SearchResult` | dataclass | Web 検索結果（タイトル/URL/概要） |
+| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo Web 検索 |
+| `HotTopic` | dataclass | 統一ホットランキングエントリ（タイトル/概要/URL/ソース） |
+| `scrape_weibo_hot()` | `→ list[HotTopic]` | Weibo ホット検索 |
+| `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎ホットランキング |
+| `scrape_hackernews_top()` | `→ list[HotTopic]` | HN トップ記事 |
+| `ExtractedEvent` | dataclass | 構造化イベント（ソーストレース付き） |
+| `EventExtractor` | class | 5 段階 LLM 抽出パイプライン + キャッシュ |
+| `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 簡便抽出関数 |
 | `ScraperError` とそのサブクラス | 例外クラス | 型付けされたエラー階層。`ValidationError` はパッケージルートからインポート可能 |
 
 ### レート制限とエラー
@@ -130,7 +130,7 @@ python -m chinese_scraper_utils extract posts.json -t "漫展,演唱會" -c 0.5 
 ## 関連プロジェクト
 
 - [ComiRadar](https://github.com/dreamnight16/ComiRadar) — アニメイベントクローラー、本ライブラリを使用
-- [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 週間ホットトピックの詳細分析
+- [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 週間ホットトピック分析
 
 ## ライセンス
 

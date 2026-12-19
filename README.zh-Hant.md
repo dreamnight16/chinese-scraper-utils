@@ -53,26 +53,26 @@ parse_date("2026/05/20")         # "2026-05-20"
 extract_date("5月4日上海有漫展")   # "2026-05-04"
 
 # 城市提取（防誤判）
-extract_city("活動在上海舉辦")     # "上海"
-extract_city("西安路有個活動")     # ""（不是城市！）
+extract_city("活动在上海举办")     # "上海"
+extract_city("西安路有个活动")     # ""（不是城市）
 
 # 熱榜抓取
 weibo = scrape_weibo_hot()       # list[HotTopic]
 zhihu = scrape_zhihu_hot()       # list[HotTopic]
 
-# LLM 驅動事件提取
+# 以 LLM 進行事件提取
 client = DeepSeekClient(api_key="sk-xxx")
 extractor = EventExtractor(
     client=client,
-    event_types=["漫展", "同人展", "演唱會"],
+    event_types=["漫展", "同人展", "演唱会"],
     min_confidence=0.5,
 )
-events = extractor.extract(["五一北京漫展嘉年華在國家會議中心..."])
+events = extractor.extract(["五一北京漫展嘉年华在国家会议中心..."])
 
 # 命令列用法
 # python -m chinese_scraper_utils search "五一漫展"
 # python -m chinese_scraper_utils scrape-weibo
-# python -m chinese_scraper_utils extract posts.json -t "漫展,演唱會"
+# python -m chinese_scraper_utils extract posts.json -t "漫展,演唱会"
 ```
 
 ---
@@ -94,15 +94,15 @@ events = extractor.extract(["五一北京漫展嘉年華在國家會議中心...
 | `stable_id(*parts)` | `str → str` | 確定性 SHA256 短 ID |
 | `RateLimiter` | class | 非同步最小間隔限流器，帶邊界重試與型別化錯誤 |
 | `DeepSeekClient` | class | 可選的 DeepSeek API 用戶端（同步/非同步，重試） |
-| **新** `SearchResult` | dataclass | 網頁搜尋結果（標題/URL/摘要） |
-| **新** `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo 網頁搜尋 |
-| **新** `HotTopic` | dataclass | 統一熱榜條目（標題/摘要/URL/來源） |
-| **新** `scrape_weibo_hot()` | `→ list[HotTopic]` | 微博熱搜 |
-| **新** `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎熱榜 |
-| **新** `scrape_hackernews_top()` | `→ list[HotTopic]` | HN 頭條 |
-| **新** `ExtractedEvent` | dataclass | 結構化事件（含來源追溯） |
-| **新** `EventExtractor` | class | 5 階段 LLM 提取管線 + 快取 |
-| **新** `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 便捷提取函數 |
+| `SearchResult` | dataclass | 網頁搜尋結果（標題/URL/摘要） |
+| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo 網頁搜尋 |
+| `HotTopic` | dataclass | 統一熱榜條目（標題/摘要/URL/來源） |
+| `scrape_weibo_hot()` | `→ list[HotTopic]` | 微博熱搜 |
+| `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎熱榜 |
+| `scrape_hackernews_top()` | `→ list[HotTopic]` | HN 頭條 |
+| `ExtractedEvent` | dataclass | 結構化事件（含來源追溯） |
+| `EventExtractor` | class | 5 階段 LLM 提取管線 + 快取 |
+| `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 便捷提取函數 |
 | `ScraperError` 及其子類 | 例外類別 | 型別化錯誤階層；`ValidationError` 可從套件根匯入 |
 
 ### 速率限制與錯誤
@@ -130,7 +130,7 @@ python -m chinese_scraper_utils extract posts.json -t "漫展,演唱會" -c 0.5 
 ## 相關專案
 
 - [ComiRadar](https://github.com/dreamnight16/ComiRadar) — 動漫活動爬蟲，使用了本工具庫
-- [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 每週熱點深度分析
+- [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 每週熱點分析
 
 ## 授權條款
 

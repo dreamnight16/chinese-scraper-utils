@@ -54,13 +54,13 @@ extract_date("5月4日上海有漫展")   # "2026-05-04"
 
 # Extract cities (false-positive protected)
 extract_city("活动在上海举办")     # "上海"
-extract_city("西安路有个活动")     # "" (not a city!)
+extract_city("西安路有个活动")     # "" (not a city)
 
 # Scrape hot topics
 weibo = scrape_weibo_hot()       # list[HotTopic]
 zhihu = scrape_zhihu_hot()       # list[HotTopic]
 
-# LLM-powered event extraction
+# LLM event extraction
 client = DeepSeekClient(api_key="sk-xxx")
 extractor = EventExtractor(
     client=client,
@@ -94,15 +94,15 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | `stable_id(*parts)` | `str → str` | Deterministic SHA256 short ID |
 | `RateLimiter` | class | Async min-interval limiter with bounded retry and typed errors |
 | `DeepSeekClient` | class | Optional DeepSeek API client (sync/async, retry) |
-| **NEW** `SearchResult` | dataclass | Web search result (title/url/snippet) |
-| **NEW** `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo web search |
-| **NEW** `HotTopic` | dataclass | Unified hot topic (title/summary/url/source) |
-| **NEW** `scrape_weibo_hot()` | `→ list[HotTopic]` | Weibo hot search |
-| **NEW** `scrape_zhihu_hot()` | `→ list[HotTopic]` | Zhihu hot list |
-| **NEW** `scrape_hackernews_top()` | `→ list[HotTopic]` | HN top stories |
-| **NEW** `ExtractedEvent` | dataclass | Structured event (with source tracing) |
-| **NEW** `EventExtractor` | class | 5-stage LLM extraction pipeline + cache |
-| **NEW** `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | Convenience extractor |
+| `SearchResult` | dataclass | Web search result (title/url/snippet) |
+| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo web search |
+| `HotTopic` | dataclass | Unified hot topic (title/summary/url/source) |
+| `scrape_weibo_hot()` | `→ list[HotTopic]` | Weibo hot search |
+| `scrape_zhihu_hot()` | `→ list[HotTopic]` | Zhihu hot list |
+| `scrape_hackernews_top()` | `→ list[HotTopic]` | HN top stories |
+| `ExtractedEvent` | dataclass | Structured event (with source tracing) |
+| `EventExtractor` | class | 5-stage LLM extraction pipeline + cache |
+| `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | Convenience extractor |
 | `ScraperError` and subclasses | Exception classes | Typed error hierarchy; `ValidationError` is exported at package root |
 
 ### Rate limiting and errors

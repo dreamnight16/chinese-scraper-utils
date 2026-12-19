@@ -54,13 +54,13 @@ extract_date("5月4日上海有漫展")   # "2026-05-04"
 
 # 城市提取（防误判）
 extract_city("活动在上海举办")     # "上海"
-extract_city("西安路有个活动")     # ""（不是城市！）
+extract_city("西安路有个活动")     # ""（不是城市）
 
 # 热榜抓取
 weibo = scrape_weibo_hot()       # list[HotTopic]
 zhihu = scrape_zhihu_hot()       # list[HotTopic]
 
-# LLM 驱动事件提取
+# 基于 LLM 的事件提取
 client = DeepSeekClient(api_key="sk-xxx")
 extractor = EventExtractor(
     client=client,
@@ -94,15 +94,15 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | `stable_id(*parts)` | `str → str` | 确定性 SHA256 短 ID |
 | `RateLimiter` | class | 异步最小间隔限流器，带边界重试与类型化错误 |
 | `DeepSeekClient` | class | 可选的 DeepSeek API 客户端（同步/异步，重试） |
-| **新** `SearchResult` | dataclass | 网页搜索结果（标题/URL/摘要） |
-| **新** `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo 网页搜索 |
-| **新** `HotTopic` | dataclass | 统一热榜条目（标题/摘要/URL/来源） |
-| **新** `scrape_weibo_hot()` | `→ list[HotTopic]` | 微博热搜 |
-| **新** `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎热榜 |
-| **新** `scrape_hackernews_top()` | `→ list[HotTopic]` | HN 头条 |
-| **新** `ExtractedEvent` | dataclass | 结构化事件（含来源追溯） |
-| **新** `EventExtractor` | class | 5 阶段 LLM 提取管道 + 缓存 |
-| **新** `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 便捷提取函数 |
+| `SearchResult` | dataclass | 网页搜索结果（标题/URL/摘要） |
+| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo 网页搜索 |
+| `HotTopic` | dataclass | 统一热榜条目（标题/摘要/URL/来源） |
+| `scrape_weibo_hot()` | `→ list[HotTopic]` | 微博热搜 |
+| `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎热榜 |
+| `scrape_hackernews_top()` | `→ list[HotTopic]` | HN 头条 |
+| `ExtractedEvent` | dataclass | 结构化事件（含来源追溯） |
+| `EventExtractor` | class | 5 阶段 LLM 提取管道 + 缓存 |
+| `extract_events(texts, ...)` | `→ list[ExtractedEvent]` | 便捷提取函数 |
 | `ScraperError` 及其子类 | 异常类 | 类型化错误层次；`ValidationError` 可从包根导入 |
 
 ### 速率限制与错误
@@ -130,7 +130,7 @@ python -m chinese_scraper_utils extract posts.json -t "漫展,演唱会" -c 0.5 
 ## 相关项目
 
 - [ComiRadar](https://github.com/dreamnight16/ComiRadar) — 动漫活动爬虫，使用了本工具库
-- [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 每周热点深度分析
+- [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 每周热点分析
 
 ## 许可证
 

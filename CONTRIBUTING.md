@@ -13,7 +13,7 @@ pytest
 
 ## Development Workflow
 
-1. Fork the repo and create a branch from `main`
+1. Fork the repo and create a branch from `master`
 2. Make your changes
 3. Run `pytest` to verify all tests pass
 4. Add tests for new functionality
@@ -35,7 +35,7 @@ Types: `feat` `fix` `refactor` `test` `docs` `chore` `perf` `ci`
 ## Code Style
 
 - Full type hints on all public functions
-- Use Pydantic models for data structures
+- Use dataclasses for data structures
 - Functions under 50 lines; files under 800 lines
 - Error handling: raise typed exceptions, no bare `except:`
 - Follow PEP 8
@@ -56,6 +56,6 @@ Types: `feat` `fix` `refactor` `test` `docs` `chore` `perf` `ci`
 
 ## Questions?
 
-Open a [discussion](https://github.com/dreamnight16/chinese-scraper-utils/discussions).
+Open an [issue](https://github.com/dreamnight16/chinese-scraper-utils/issues).
 
 [conv]: https://www.conventionalcommits.org/

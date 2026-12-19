@@ -10,7 +10,7 @@
 
 中文网络爬虫通用工具库 — 日期解析、城市提取、稳定 ID 生成、UA 轮换、速率限制、网页搜索、热榜抓取，以及可选的 LLM 事件提取和 DeepSeek API 客户端。
 
-从 [ComiRadar](https://github.com/dreamnight16/ComiRadar) 和 [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) 中抽离。
+从 [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) 中抽离的通用工具。
 
 <p align="center">
   <img src="docs/architecture.svg" alt="架构：离线中文文本原语、统一的网络重试边界、可选的 LLM 事件抽取" width="100%">
@@ -32,6 +32,8 @@ pip install chinese-scraper-utils[search]
 pip install chinese-scraper-utils[llm]
 ```
 
+> **发布状态：** PyPI 当前版本为 0.3.0（2026-12-20 查询）。仓库源码版本为 0.3.1，尚未发布到 PyPI；使用 0.3.1 请从源码检出安装。
+
 ---
 
 ## 快速开始
@@ -50,7 +52,7 @@ from chinese_scraper_utils import (
 
 # 中文日期解析
 parse_date("2026/05/20")         # "2026-05-20"
-extract_date("5月4日上海有漫展")   # "2026-05-04"
+extract_date("2026年5月4日上海有漫展")  # "2026-05-04"
 
 # 城市提取（防误判）
 extract_city("活动在上海举办")     # "上海"
@@ -89,13 +91,13 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | `normalize_city(city)` | `str → str` | 城市名称标准化 |
 | `CATEGORY_ALIASES` | `dict[str,str]` | 分类别名映射 |
 | `guess_category(title)` | `str → str` | 活动分类推测（最长匹配） |
-| `UA_POOL` | `list[str]` | 21 个现代 User-Agent 字符串 |
+| `UA_POOL` | `list[str]` | 20 个现代 User-Agent 字符串 |
 | `random_ua()` | `→ str` | 随机 UA 选择 |
 | `stable_id(*parts)` | `str → str` | 确定性 SHA256 短 ID |
 | `RateLimiter` | class | 异步最小间隔限流器，带边界重试与类型化错误 |
 | `DeepSeekClient` | class | 可选的 DeepSeek API 客户端（同步/异步，重试） |
 | `SearchResult` | dataclass | 网页搜索结果（标题/URL/摘要） |
-| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo 网页搜索 |
+| `search_web(query, max_results=10)` | `→ list[SearchResult]` | DuckDuckGo 网页搜索 |
 | `HotTopic` | dataclass | 统一热榜条目（标题/摘要/URL/来源） |
 | `scrape_weibo_hot()` | `→ list[HotTopic]` | 微博热搜 |
 | `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎热榜 |
@@ -129,7 +131,6 @@ python -m chinese_scraper_utils extract posts.json -t "漫展,演唱会" -c 0.5 
 
 ## 相关项目
 
-- [ComiRadar](https://github.com/dreamnight16/ComiRadar) — 动漫活动爬虫，使用了本工具库
 - [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 每周热点分析
 
 ## 许可证

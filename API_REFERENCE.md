@@ -1,5 +1,7 @@
 # API Reference — chinese-scraper-utils v0.3.1
 
+> 版本说明：PyPI 当前发布版本为 0.3.0（2026-12-20 查询）；本文件对应仓库源码版本 0.3.1，尚未发布到 PyPI。
+
 ## Core Utilities
 
 ### `parse_date(s: str) -> str`
@@ -21,9 +23,12 @@
 从中文自由文本提取日期。
 
 ```python
-extract_date("5月4日上海有漫展")      # "2026-05-04"
+extract_date("2026年5月4日上海有漫展") # "2026-05-04"
 extract_date("2026年5月4日-6日")     # "2026-05-04"
 ```
+
+仅写月日时，如果该日期比当前日期早超过 90 天，会推断为下一年。
+例如在 2026-12-20 调用 `extract_date("5月4日上海有漫展")` 得到 `"2027-05-04"`。
 
 ### `extract_city(text: str, extra_cities=None) -> str`
 从文本提取城市名。假后缀（路/街/道/村/区...）后的匹配会被忽略。
@@ -47,10 +52,10 @@ extract_city("日喀则有活动", extra_cities=["日喀则"])  # "日喀则"
 确定性的 SHA256 短 ID（16 hex chars），跨进程重启不变。
 
 ### `random_ua() -> str`
-随机返回 21 条最新 User-Agent 中的一条。
+随机返回 20 条 User-Agent 中的一条。
 
 ### `UA_POOL: list[str]`
-21 条 User-Agent 池（Chrome/Firefox/Edge/Safari，桌面+移动）。
+20 条 User-Agent 池（Chrome/Firefox/Edge/Safari，桌面+移动）。
 
 ---
 
@@ -127,6 +132,8 @@ class EventExtractor:
         extra_cities: list[str] | None = None,
         cache_path: str | None = None,   # 缓存文件路径
         cache_ttl_days: int = 7,
+        progress_callback: Callable[[str, int, int], None] | None = None,
+        # progress_callback(阶段说明, 当前步骤 1-5, 总步骤 5)
     )
 
     def extract(
@@ -144,6 +151,8 @@ class EventExtractor:
         min_score: int = 3,
     ) -> list[dict]  # 不调 API 的预检
 ```
+
+`custom_prompt` 在当前版本中不会写入提示词；传入非 `None` 值时，提示词中的活动类型列表会变为空，而后续校验仍按 `event_types` 过滤。当前版本建议保持 `custom_prompt=None`，通过 `event_types` 指定活动类型。
 
 五阶段管道：
 1. **Prefilter** — 噪音过滤 + 关键词打分（日期+2/城市+1/场馆+1/活动词+1）

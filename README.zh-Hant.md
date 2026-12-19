@@ -10,7 +10,7 @@
 
 中文網路爬蟲通用工具庫 — 日期解析、城市提取、穩定 ID 生成、UA 輪換、速率限制、網頁搜尋、熱榜抓取，以及可選的 LLM 事件提取和 DeepSeek API 用戶端。
 
-從 [ComiRadar](https://github.com/dreamnight16/ComiRadar) 和 [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) 中抽離。
+從 [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) 中抽離的通用工具。
 
 <p align="center">
   <img src="docs/architecture.svg" alt="架構：離線中文文字原語、統一的網路重試邊界、可選的 LLM 事件抽取" width="100%">
@@ -32,6 +32,8 @@ pip install chinese-scraper-utils[search]
 pip install chinese-scraper-utils[llm]
 ```
 
+> **發佈狀態：** PyPI 目前版本為 0.3.0（2026-12-20 查詢）。倉庫原始碼版本為 0.3.1，尚未發佈到 PyPI；使用 0.3.1 請從原始碼檢出安裝。
+
 ---
 
 ## 快速開始
@@ -50,7 +52,7 @@ from chinese_scraper_utils import (
 
 # 中文日期解析
 parse_date("2026/05/20")         # "2026-05-20"
-extract_date("5月4日上海有漫展")   # "2026-05-04"
+extract_date("2026年5月4日上海有漫展")  # "2026-05-04"
 
 # 城市提取（防誤判）
 extract_city("活动在上海举办")     # "上海"
@@ -89,13 +91,13 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | `normalize_city(city)` | `str → str` | 城市名稱標準化 |
 | `CATEGORY_ALIASES` | `dict[str,str]` | 分類別名映射 |
 | `guess_category(title)` | `str → str` | 活動分類推測（最長匹配） |
-| `UA_POOL` | `list[str]` | 21 個現代 User-Agent 字串 |
+| `UA_POOL` | `list[str]` | 20 個現代 User-Agent 字串 |
 | `random_ua()` | `→ str` | 隨機 UA 選擇 |
 | `stable_id(*parts)` | `str → str` | 確定性 SHA256 短 ID |
 | `RateLimiter` | class | 非同步最小間隔限流器，帶邊界重試與型別化錯誤 |
 | `DeepSeekClient` | class | 可選的 DeepSeek API 用戶端（同步/非同步，重試） |
 | `SearchResult` | dataclass | 網頁搜尋結果（標題/URL/摘要） |
-| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo 網頁搜尋 |
+| `search_web(query, max_results=10)` | `→ list[SearchResult]` | DuckDuckGo 網頁搜尋 |
 | `HotTopic` | dataclass | 統一熱榜條目（標題/摘要/URL/來源） |
 | `scrape_weibo_hot()` | `→ list[HotTopic]` | 微博熱搜 |
 | `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎熱榜 |
@@ -129,7 +131,6 @@ python -m chinese_scraper_utils extract posts.json -t "漫展,演唱會" -c 0.5 
 
 ## 相關專案
 
-- [ComiRadar](https://github.com/dreamnight16/ComiRadar) — 動漫活動爬蟲，使用了本工具庫
 - [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 每週熱點分析
 
 ## 授權條款

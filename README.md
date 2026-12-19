@@ -10,7 +10,7 @@
 
 Shared Python utilities for Chinese-language web scraping — date parsing, city extraction, stable ID generation, UA rotation, rate limiting, web search, hot topic scrapers, and an optional LLM event extraction pipeline with a DeepSeek API client.
 
-Extracted from [ComiRadar](https://github.com/dreamnight16/ComiRadar) and [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot).
+Shared utilities extracted from [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot).
 
 <p align="center">
   <img src="docs/architecture.svg" alt="Architecture: offline Chinese-text primitives, a shared retry boundary for network calls, and an optional LLM extraction pipeline" width="100%">
@@ -32,6 +32,8 @@ pip install chinese-scraper-utils[search]
 pip install chinese-scraper-utils[llm]
 ```
 
+> **Release status:** PyPI currently serves 0.3.0 (checked 2026-12-20). The repository source is version 0.3.1, which has not been published to PyPI; install from a checkout to use 0.3.1.
+
 ---
 
 ## Quick Start
@@ -50,7 +52,7 @@ from chinese_scraper_utils import (
 
 # Parse Chinese dates
 parse_date("2026/05/20")         # "2026-05-20"
-extract_date("5月4日上海有漫展")   # "2026-05-04"
+extract_date("2026年5月4日上海有漫展")  # "2026-05-04"
 
 # Extract cities (false-positive protected)
 extract_city("活动在上海举办")     # "上海"
@@ -89,13 +91,13 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | `normalize_city(city)` | `str → str` | City name normalization |
 | `CATEGORY_ALIASES` | `dict[str,str]` | Category alias mapping |
 | `guess_category(title)` | `str → str` | Event category guessing (longest-match) |
-| `UA_POOL` | `list[str]` | 21 modern User-Agent strings |
+| `UA_POOL` | `list[str]` | 20 modern User-Agent strings |
 | `random_ua()` | `→ str` | Random UA selection |
 | `stable_id(*parts)` | `str → str` | Deterministic SHA256 short ID |
 | `RateLimiter` | class | Async min-interval limiter with bounded retry and typed errors |
 | `DeepSeekClient` | class | Optional DeepSeek API client (sync/async, retry) |
 | `SearchResult` | dataclass | Web search result (title/url/snippet) |
-| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo web search |
+| `search_web(query, max_results=10)` | `→ list[SearchResult]` | DuckDuckGo web search |
 | `HotTopic` | dataclass | Unified hot topic (title/summary/url/source) |
 | `scrape_weibo_hot()` | `→ list[HotTopic]` | Weibo hot search |
 | `scrape_zhihu_hot()` | `→ list[HotTopic]` | Zhihu hot list |
@@ -129,7 +131,6 @@ python -m chinese_scraper_utils extract posts.json -t "漫展,演唱会" -c 0.5 
 
 ## Related
 
-- [ComiRadar](https://github.com/dreamnight16/ComiRadar) — Anime event scraper using this library
 - [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — Weekly hot topics analysis
 
 ## License

@@ -10,7 +10,7 @@
 
 中国語 Web スクレイピング用汎用ツールライブラリ — 日付解析、都市抽出、安定 ID 生成、UA ローテーション、レート制限、Web 検索、ホットランキング取得、およびオプションの LLM イベント抽出と DeepSeek API クライアント。
 
-[ComiRadar](https://github.com/dreamnight16/ComiRadar) および [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) から抽出されました。
+[weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) から抽出された共通ユーティリティです。
 
 <p align="center">
   <img src="docs/architecture.svg" alt="アーキテクチャ：オフラインの中国語テキスト処理、共通のリトライ境界、任意の LLM イベント抽出" width="100%">
@@ -32,6 +32,8 @@ pip install chinese-scraper-utils[search]
 pip install chinese-scraper-utils[llm]
 ```
 
+> **リリース状況：** PyPI の最新版は 0.3.0 です（2026-12-20 時点）。リポジトリのソースは 0.3.1 で、PyPI には未公開です。0.3.1 を使う場合はチェックアウトからインストールしてください。
+
 ---
 
 ## クイックスタート
@@ -50,7 +52,7 @@ from chinese_scraper_utils import (
 
 # 中国語日付解析
 parse_date("2026/05/20")         # "2026-05-20"
-extract_date("5月4日上海有漫展")   # "2026-05-04"
+extract_date("2026年5月4日上海有漫展")  # "2026-05-04"
 
 # 都市抽出（誤判定防止）
 extract_city("活动在上海举办")     # "上海"
@@ -89,13 +91,13 @@ events = extractor.extract(["五一北京漫展嘉年华在国家会议中心...
 | `normalize_city(city)` | `str → str` | 都市名の正規化 |
 | `CATEGORY_ALIASES` | `dict[str,str]` | カテゴリ別名マッピング |
 | `guess_category(title)` | `str → str` | アクティビティカテゴリ推測（最長一致） |
-| `UA_POOL` | `list[str]` | 21 個の最新 User-Agent 文字列 |
+| `UA_POOL` | `list[str]` | 20 個の最新 User-Agent 文字列 |
 | `random_ua()` | `→ str` | ランダム UA 選択 |
 | `stable_id(*parts)` | `str → str` | 決定論的 SHA256 短 ID |
 | `RateLimiter` | class | 非同期の最小間隔リミッター。範囲を限定した再試行と型付きエラー |
 | `DeepSeekClient` | class | オプションの DeepSeek API クライアント（同期/非同期、リトライ） |
 | `SearchResult` | dataclass | Web 検索結果（タイトル/URL/概要） |
-| `search_web(query, n)` | `→ list[SearchResult]` | DuckDuckGo Web 検索 |
+| `search_web(query, max_results=10)` | `→ list[SearchResult]` | DuckDuckGo Web 検索 |
 | `HotTopic` | dataclass | 統一ホットランキングエントリ（タイトル/概要/URL/ソース） |
 | `scrape_weibo_hot()` | `→ list[HotTopic]` | Weibo ホット検索 |
 | `scrape_zhihu_hot()` | `→ list[HotTopic]` | 知乎ホットランキング |
@@ -129,7 +131,6 @@ python -m chinese_scraper_utils extract posts.json -t "漫展,演唱會" -c 0.5 
 
 ## 関連プロジェクト
 
-- [ComiRadar](https://github.com/dreamnight16/ComiRadar) — アニメイベントクローラー、本ライブラリを使用
 - [weekly-hotspot](https://github.com/dreamnight16/weekly-hotspot) — 週間ホットトピック分析
 
 ## ライセンス
